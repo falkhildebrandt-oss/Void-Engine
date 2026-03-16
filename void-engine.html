@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VOID ENGINE — Dark Ambient Synthesizer</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -510,6 +511,37 @@ body{height:100%;display:flex;flex-direction:column;
 .easy-osc-tog.on{border-color:var(--osc);color:var(--osc);
   background:linear-gradient(180deg,#1e1608,#140f04);
   box-shadow:0 0 10px rgba(200,160,64,.2),inset 0 1px 0 rgba(200,160,64,.1);}
+
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width:700px){
+  body{overflow:auto;font-size:13px}
+  #pageBody{overflow:auto}
+  #mainContent{overflow:visible;height:auto}
+  #hdr{padding:8px 12px}
+  #logo{font-size:16px;letter-spacing:.2em}
+  #startBtn{width:58px;height:58px;font-size:10px}
+  #panicBtn{padding:7px 10px;font-size:11px}
+  #masterSlider{height:54px}
+  #mainGrid{grid-template-columns:1fr;gap:6px;padding:6px}
+  .leftCol,.rightCol{gap:6px}
+  #fullRow{padding:0 6px 6px;gap:6px}
+  .kr{gap:8px}
+  .knob.l{width:54px;height:54px}
+  .knob.l .knob-dot{height:15px;top:6px}
+  .knob.m{width:46px;height:46px}
+  .knob.m .knob-dot{height:13px;top:5px}
+  #kbKeys{gap:3px;flex-wrap:wrap}
+  .key{flex:0 0 calc(20% - 3px);min-width:0;height:130px;padding:8px 3px 8px}
+  .key-short{font-size:18px}
+  .key-name{font-size:13px}
+  .key-freq{font-size:9px}
+  #kbLower{gap:8px}
+  .kb-blk{padding:8px}
+  #arpBlock{min-width:0}
+  .arp-row{gap:6px}
+  .drift-knobs{gap:6px}
+  #driftBar{gap:10px}
+}
 </style>
 </head>
 <body>
@@ -1232,6 +1264,10 @@ class Knob{
     const mu=()=>{this._drag=false;this.el.classList.remove('drag');document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);};
     this.el.addEventListener('mousedown',e=>{e.preventDefault();this._drag=true;sy=e.clientY;sv=this.val;this.el.classList.add('drag');document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);});
     this.el.addEventListener('wheel',e=>{e.preventDefault();this.set(this._denorm(this._norm(this.val)-e.deltaY*.001));},{passive:false});
+    // Touch support
+    const tm=e=>{if(!this._drag)return;e.preventDefault();const t=e.touches[0];this.set(this._denorm(this._norm(sv)+(sy-t.clientY)*.0038));};
+    const tu=()=>{this._drag=false;this.el.classList.remove('drag');document.removeEventListener('touchmove',tm);document.removeEventListener('touchend',tu);};
+    this.el.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];this._drag=true;sy=t.clientY;sv=this.val;this.el.classList.add('drag');document.addEventListener('touchmove',tm,{passive:false});document.addEventListener('touchend',tu);},{passive:false});
   }
 }
 
